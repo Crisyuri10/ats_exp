@@ -1,3 +1,3 @@
-gspread==6.2.1
-pandas==3.0.2
-streamlit==1.56.0
+gspread
+pandas
+streamlit>=1.56

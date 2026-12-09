@@ -195,9 +195,11 @@ summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
 .mini-g text.rotulo-seg { font-size: 12px; font-weight: 700; }
 .mini-g text.rotulo-seg .rotulo-pct { font-size: 10.5px; font-weight: 600; }
 /* KPIs em linha acima do grafico, no estilo de cartao: icone, selo de variacao, numero grande, nome e detalhe */
-/* KPIs na vertical, a esquerda do grafico (o grafico cresce ate a altura da coluna de KPIs) */
-.card-grafico .linha-tabela { flex-direction: row; gap: 20px; align-items: flex-start; }
-.card-grafico .kpis-resp { width: 250px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+/* KPIs numa linha acima do grafico (5 cartoes lado a lado); o grafico fica com a largura toda embaixo */
+/* KPIs empilhados na vertical a esquerda do grafico; o grafico ocupa o resto da largura */
+.card-grafico .linha-tabela { flex-direction: row; gap: 20px; align-items: stretch; }
+.card-grafico .kpis-resp { width: 240px; flex: none; display: flex; flex-direction: column; gap: 8px; }
+.card-grafico .linha-tabela > .bloco-grafico { flex: 1; min-width: 0; }
 .card-grafico .kpi-card { padding: 10px 14px; }
 .card-grafico .kpi-topo { margin-bottom: 4px; }
 .card-grafico .kpi-val { font-size: 24px; }
@@ -436,7 +438,7 @@ summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
   <div class="visao secao">
     <div class="card card-grafico">
       <div class="linha-tabela">
-        <!-- KPIs de participacao por responsavel, a esquerda do grafico (seguem o filtro do dia da tabela) -->
+        <!-- KPIs numa linha acima do grafico (seguem o filtro do dia da tabela) -->
         <div class="kpis-resp" id="kpis-resp"></div>
         <div class="bloco-grafico">
           <!-- titulo a esquerda, legenda a direita na mesma linha -->
@@ -755,7 +757,8 @@ function desenharEmpilhado(el, ds, valores, opcoes) {
   const totais = valores.map(v => v.reduce((s, x) => s + x, 0));
   const topo = tetoContagem(Math.max(1, ...totais));
   const y = v => m.t + ih - (v / topo) * ih;
-  const passo = iw / Math.max(1, ds.length), bw = Math.max(1, Math.min(48, passo - 2)), GAP = 2;
+  // barra ocupa ~70% da coluna: sobra um respiro entre as barras mesmo com zoom/tela estreita (antes encostavam)
+  const passo = iw / Math.max(1, ds.length), bw = Math.max(1, Math.min(48, passo * 0.7)), GAP = 2;
   let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}">`;
   [0, topo / 2, topo].forEach(t => {
     svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${t ? "var(--grid)" : "var(--axis)"}" stroke-width="1"/>`;
@@ -793,7 +796,8 @@ function desenharEmpilhado(el, ds, valores, opcoes) {
       // rotulo dentro do segmento so quando cabe
       // com opcoes.pct: quantidade + % do total do dia em duas linhas, quando a parte e alta o bastante
       const alt = base - yt, cy = (yt + base) / 2, corTxt = opcoes.series[g].txt;
-      if (opcoes.pct && alt >= 30 && bw >= 30) svg += `<text class="rotulo-seg" x="${cx}" text-anchor="middle" style="fill:${corTxt}" pointer-events="none">` +
+      // numero + % so quando a barra e larga o bastante para o "100,0%" nao encostar na borda
+      if (opcoes.pct && alt >= 30 && bw >= 36) svg += `<text class="rotulo-seg" x="${cx}" text-anchor="middle" style="fill:${corTxt}" pointer-events="none">` +
         `<tspan x="${cx}" y="${cy - 2}">${fmtInt(v)}</tspan><tspan class="rotulo-pct" x="${cx}" y="${cy + 11}">${fmtPct(totais[i] ? v / totais[i] : null)}</tspan></text>`;
       else if (alt >= 16 && bw >= 30 && (!opcoes.rotuloSo || opcoes.series[g].nome === opcoes.rotuloSo)) svg += `<text class="rotulo-seg" x="${cx}" y="${(yt + base) / 2 + 4}" text-anchor="middle" style="fill:${opcoes.series[g].txt}" pointer-events="none">${fmtInt(v)}</text>`;
     });
@@ -1509,9 +1513,12 @@ function renderPedidos(rows) {
   const cardTab = $("tab-status").closest(".card"), cardG = $("g-pedidos").closest(".card");
   const ladoALado = cardTab.offsetTop === cardG.offsetTop;
   const extra = cardG.offsetHeight - $("g-pedidos").offsetHeight;
-  // grafico com pelo menos a altura da coluna de KPIs ao lado (para os dois terminarem juntos)
-  const cabG = $("g-pedidos").offsetTop - $("g-pedidos").parentElement.offsetTop;  // titulo + legenda do grafico
-  const H = ladoALado ? Math.max(240, cardTab.offsetHeight - extra) : Math.max(360, $("kpis-resp").offsetHeight - cabG);
+  // KPIs na vertical a esquerda: o grafico termina na mesma altura do ultimo KPI
+  // (titulo/legenda acima do grafico descontados); KPIs acima do grafico (tela estreita): altura fixa
+  const kp = $("kpis-resp").getBoundingClientRect(), gr = $("g-pedidos").getBoundingClientRect();
+  const kpisAoLado = kp.right <= gr.left;
+  const H = kpisAoLado ? Math.max(300, Math.round(kp.bottom - gr.top - 8))
+    : ladoALado ? Math.max(240, cardTab.offsetHeight - extra) : 340;
   desenharEmpilhado($("g-pedidos"), ds, valores, {
     // numero e % do dia dentro de cada parte da barra (DHL, TRANSPORTE e EXPEDIDO), quando cabe
     H, series: GRUPOS_GRAFICO, pct: true, meses: true, marcarHoje: true,

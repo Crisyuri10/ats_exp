@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+import menu
 import sheets_conexao as etl
 
 # ===== 1. Configuração =====
@@ -141,10 +142,11 @@ st.set_page_config(page_title="One page Drive Expedição", layout="wide", initi
 st.markdown(
     """<style>
     header[data-testid="stHeader"], #MainMenu, footer { display: none; }
-    .block-container { padding: 0 1rem; max-width: 100%; }
-    </style>""",
+    .block-container { padding: 0 1rem; max-width: 100%; }    </style>""",
     unsafe_allow_html=True,
 )
+# navegação entre as páginas (o menu lateral do Streamlit fica escondido)
+menu.mostrar("painel")
 
 
 # confere a cada 30 s se o cache venceu; o painel só é redesenhado quando chegam dados novos
