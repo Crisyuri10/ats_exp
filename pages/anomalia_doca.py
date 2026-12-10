@@ -61,7 +61,7 @@ st.set_page_config(page_title="Ocorrências de doca", layout="wide", initial_sid
 # ===== Estilo (tema claro fixo, como o painel do Power BI) =====
 st.markdown("""
 <style>
-:root { --amarelo:#ffcc00; --amarelo-esc:#f2b705; --vermelho:#d40511; --verm-claro:#f0553d;
+:root { --amarelo:#3fb860; --amarelo-esc:#2e9e4e; --cinza:#a3a3a3; --cinza-esc:#7d7d7d; --vermelho:#d40511; --verm-claro:#f0553d;
         --tinta:#1a1a1a; --tinta-2:#5f5f5f; --trilha:#e6e6e6; --fundo:#eceef1; --card:#ffffff; --verde:#1a9e3a; }
 .stApp { background: var(--fundo); }
 header[data-testid="stHeader"], #MainMenu, footer { display: none; }
@@ -73,7 +73,7 @@ header[data-testid="stHeader"], #MainMenu, footer { display: none; }
 .titulo .icone { background: var(--vermelho); color:#fff; font-weight:900; font-size:30px; width:50px; height:50px;
                  border-radius:9px; display:flex; align-items:center; justify-content:center; }
 .titulo h1 { margin:0; padding:0; font-size:clamp(22px, 2.1vw, 34px); white-space:nowrap; font-weight:900; color:var(--tinta); letter-spacing:.5px; line-height:1.1; }
-.titulo .sub { font-size:13px; font-weight:700; color:#8a5a00; letter-spacing:.4px; }
+.titulo .sub { font-size:13px; font-weight:700; color:#0f4d22; letter-spacing:.4px; }
 .titulo .atual { display:inline-block; margin-top:5px; background:var(--card); color:var(--tinta); font-size:12px;
                  font-weight:800; letter-spacing:.4px; border-radius:6px; padding:2px 9px; }
 .cards { display:grid; grid-template-columns: repeat(5, 1fr); gap:14px; margin:14px 0; }
@@ -89,14 +89,14 @@ header[data-testid="stHeader"], #MainMenu, footer { display: none; }
 .painel .cab { display:flex; justify-content:space-between; align-items:flex-start; }
 .painel h3 { margin:0; padding:0; font-size:21px; font-weight:900; color:var(--tinta); }
 .painel .desc { font-size:14px; color:var(--tinta-2); margin:2px 0 14px; }
-.selo { background:#fff3bf; color:#8a5a00; font-size:12px; font-weight:800; border-radius:12px; padding:3px 10px;
+.selo { background:#dcf3e2; color:#17692f; font-size:12px; font-weight:800; border-radius:12px; padding:3px 10px;
         white-space:nowrap; }
 .colunas { display:flex; align-items:flex-end; gap:8px; height:230px; border-bottom:1px solid var(--trilha);
            padding-top:24px; overflow-x:auto; }
 .coluna { flex:1 0 34px; max-width:56px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
           height:100%; }
 .coluna .n { font-size:13px; font-weight:800; color:var(--tinta); margin-bottom:3px; }
-.coluna .b { width:78%; border-radius:4px 4px 0 0; background:linear-gradient(180deg,var(--amarelo),var(--amarelo-esc)); }
+.coluna .b { width:78%; border-radius:4px 4px 0 0; background:linear-gradient(180deg,var(--cinza),var(--cinza-esc)); }
 .dias { display:flex; gap:8px; overflow:hidden; }
 .dias span { flex:1 0 34px; max-width:56px; text-align:center; font-size:12px; font-weight:700; color:var(--tinta); }
 .linha { display:grid; grid-template-columns: 190px 1fr 58px 58px; align-items:center; gap:10px; margin:9px 0; }
@@ -104,12 +104,12 @@ header[data-testid="stHeader"], #MainMenu, footer { display: none; }
                text-overflow:ellipsis; }
 .linha .trilha { background:var(--trilha); height:12px; border-radius:6px; overflow:hidden; }
 .linha .barra { height:100%; border-radius:6px; background:linear-gradient(90deg,var(--vermelho),var(--verm-claro)); }
-.linha .barra.am { background:linear-gradient(90deg,var(--amarelo),var(--amarelo-esc)); }
+.linha .barra.am { background:linear-gradient(90deg,var(--cinza),var(--cinza-esc)); }
 .linha .q { font-size:15px; font-weight:900; color:var(--tinta); text-align:right; }
 .linha .p { font-size:14px; color:var(--tinta-2); text-align:right; }
 .bloco { border-radius:9px; padding:14px 18px; margin-bottom:12px; border-left:5px solid; }
 .bloco.auto { background:#fff6f5; border-color:var(--vermelho); }
-.bloco.man { background:#fffbea; border-color:var(--amarelo); }
+.bloco.man { background:#f4f4f4; border-color:var(--cinza-esc); }
 .bloco .t { font-size:14px; font-weight:800; letter-spacing:.6px; color:var(--tinta); }
 .bloco .v { display:flex; justify-content:space-between; align-items:baseline; }
 .bloco .v b { font-size:34px; font-weight:900; color:var(--tinta); }
@@ -131,7 +131,7 @@ except Exception as erro:
 # navegação entre as páginas (o menu lateral do Streamlit fica escondido)
 menu.mostrar("ocorrencias")
 
-# ===== Cabeçalho amarelo com os filtros =====
+# ===== Cabeçalho verde com os filtros =====
 meses_disp = sorted(dados["DATA"].dt.to_period("M").unique())
 with st.container(key="cabecalho"):
     c0, c1, c2, c3, c4, c5, c6 = st.columns([3.2, 1, 1.1, 1, 1.3, 1, 1.1], vertical_alignment="center")
@@ -204,7 +204,7 @@ dir_.markdown(f"""<div class="painel"><div class="cab"><div><h3>Automação x Ma
 <div class="trilha"><div style="width:{auto / total:.1%};background:var(--vermelho)"></div></div>
 <div class="d">Participação nas ocorrências</div></div>
 <div class="bloco man"><div class="t">MANUAL</div><div class="v"><b>{num(manual)}</b><span>{pct(manual / total)}</span></div>
-<div class="trilha"><div style="width:{manual / total:.1%};background:var(--amarelo-esc)"></div></div>
+<div class="trilha"><div style="width:{manual / total:.1%};background:var(--cinza-esc)"></div></div>
 <div class="d">Participação nas ocorrências</div></div></div>""", unsafe_allow_html=True)
 
 st.write("")
