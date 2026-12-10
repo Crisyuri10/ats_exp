@@ -1,0 +1,23 @@
+=LET(
+  ids, {
+    "1OZGq_vJmlkehbw422o3eNXVJ_C6sh2VjNP5gw5bA27s";
+    "1mjXFdXy7fs3DicSudix4s7YWvzk6-mGEJjTJrwDP0oI";
+    "1dq7tLWqmn84lKWh5QtVthAiAOeLXFcc8foYRlUpQIHU";
+    "1Y8wgidOZXt-ZEykeBSADb7Y0-hT7kMSihtchTDJefYw";
+    "1WhgO68NvdtdLmLQ4Q8uUKKyxX7w0QWbCV9_JSx8ARWw";
+    "1VAjXbiFg_hKZ4vwJB5kZRGQXNVr19LFsE0KGISIU7AA";
+    "1PiMPXWKw34lrckiOUTzfXhNQA5bdgQLNTzGugXLbve4";
+    "1vyp2-REZPXWoh4w412GqFZxEoR7IESfcgKPB1RQl1GY";
+    "17zhh2T0vwTi6VJoGobyeGPrKLoztopS0PusX2UVcMDI";
+    "1URZYWZSKSllbPOt8u2KSNA_RY9Ii6v3pZF8FzGva2dY";
+    "1bA5qALoxG1EtBp0A_5uv1z2ley2SQ-FIvtezJVeq9yc"
+  },
+  dias, {31; 28; 31; 30; 31; 30; 31; 31; 30; 31; 30},
+  vazio, MAKEARRAY(1, 65, LAMBDA(r, c, "")),
+  tudo, REDUCE(Sheet1!A1:BM1, SEQUENCE(LINS(ids)), LAMBDA(acc, m,
+    REDUCE(acc, SEQUENCE(ÍNDICE(dias, m, 1)), LAMBDA(acc_dia, d,
+      VSTACK(acc_dia, SEERRO(IMPORTRANGE(ÍNDICE(ids, m, 1), TEXTO(d, "00") & "." & TEXTO(m, "00") & "!A18:BM1000"), vazio))
+    ))
+  )),
+  QUERY(tudo, "select * where Col1 is not null", 1)
+)
