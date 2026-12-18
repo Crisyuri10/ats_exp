@@ -69,7 +69,7 @@ def ocorrencia_final(tipo_bruto, status_bruto):
 def _ler(sh, aba):
     v = sh.worksheet(aba).get_all_values()
     vistos, cols = {}, []
-    for c in v[0]:  # colunas repetidas (Lote, Quantidade) ganham sufixo _2
+    for c in (x.strip() for x in v[0]):  # cabeçalhos sem espaços nas pontas; colunas repetidas (Lote, Quantidade) ganham sufixo _2
         vistos[c] = vistos.get(c, 0) + 1
         cols.append(c if vistos[c] == 1 else f"{c}_{vistos[c]}")
     linhas = [r for r in v[1:] if any(x.strip() for x in r)]
@@ -86,18 +86,23 @@ def turno(hora):
 def carregar(gc):
     sh = gc.open_by_key(SHEET_ID)
     ch, av = _ler(sh, "fChamados"), _ler(sh, "fAvaria")
+    # a 1ª coluna (data e hora) às vezes vem com outro nome no cabeçalho ("Coluna 1", "a"): usa a posição
+    if "Data e Hora" not in ch.columns:
+        ch = ch.rename(columns={ch.columns[0]: "Data e Hora"})
+    if "DATA E HORA" not in av.columns:
+        av = av.rename(columns={av.columns[0]: "DATA E HORA"})
     c = pd.DataFrame({
         "DATA E HORA": ch["Data e Hora"], "COLABORADOR": ch["Solicitante"], "ÁREA": ch["Doca/Stage"],
         "N° LOCAL": ch["N° Local"], "UC": ch["UC"], "TU": ch["TU"], "LM": ch["LM"], "QUANTIDADE": ch["Quantidade"],
         "AUTOMAÇÃO": ch["Automação"], "TURNO": ch["Turno Desvio"], "TIPO": ch["Tipo de Divergência"],
         "STATUS": ch["Status Ocorrência"], "SITUAÇÃO": ch["Status Validação"],
-        "TEMPO": ch["Tempo de analise INV"], "ORIGEM": "Chamados"})
+        "TEMPO": ch["Tempo de analise INV"], "TRANSPORTADORA": ch["Transportadora"], "ORIGEM": "Chamados"})
     a = pd.DataFrame({
         "DATA E HORA": av["DATA E HORA"], "COLABORADOR": av["COLABORADOR"], "ÁREA": av["ÁREA"],
         "N° LOCAL": av["N° LOCAL"], "UC": av["UC"], "TU": av["TU"], "LM": av["LM"], "QUANTIDADE": av["QUANTIDADE"],
         "AUTOMAÇÃO": av["Automação"], "TURNO": "", "TIPO": av["RO (Security)"],
-        "STATUS": av["OCORRÊNCIA"], "SITUAÇÃO": av["Situação Ocorrencia"],
-        "TEMPO": av["Tempo de Atendimento"], "ORIGEM": "Avaria"})
+        "STATUS": av["OCORRÊNCIA"], "SITUAÇÃO": av["Situação" if "Situação" in av.columns else "Situação Ocorrencia"],
+        "TEMPO": av["Tempo de Atendimento"], "TRANSPORTADORA": av["Transportadora"], "ORIGEM": "Avaria"})
     base = pd.concat([c, a], ignore_index=True)
     base["DATA E HORA"] = pd.to_datetime(base["DATA E HORA"], format="%d/%m/%Y %H:%M:%S", errors="coerce")
     # tempo de tratativa (hh:mm:ss); textos como "#VALUE!" ficam vazios

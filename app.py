@@ -8,6 +8,8 @@ O visual do painel (gráfico, tabela, KPIs) fica no painel_template.html; aqui o
 injetados no lugar de __DADOS__.
 """
 import json
+import threading
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -136,6 +138,37 @@ def carregar_dados():
     return montar_dados(df, agora)
 
 
+@st.cache_resource
+def _estado_resumo_tus():
+    return {"ultimo": 0.0, "rodando": False, "erro": ""}
+
+
+def atualizar_resumo_tus():
+    """Grava a aba resumo_TUs (TUs expedidas x com ocorrência) a cada INTERVALO, em segundo plano.
+
+    Roda numa thread para não atrasar o painel; se falhar, o painel segue normal e o erro fica em
+    _estado_resumo_tus()["erro"]. Só roda enquanto o app está aberto (a cada acesso à página).
+    """
+    estado = _estado_resumo_tus()
+    if estado["rodando"] or time.time() - estado["ultimo"] < INTERVALO:
+        return
+    estado["rodando"] = True
+    cred = credencial()   # lido aqui (thread principal): st.secrets não é confiável dentro da thread
+
+    def tarefa():
+        try:
+            import resumo_tus_sheets
+            resumo_tus_sheets.atualizar(etl.conectar(cred))
+            estado["erro"] = ""
+        except Exception as erro:
+            estado["erro"] = str(erro)
+        finally:
+            estado["ultimo"] = time.time()
+            estado["rodando"] = False
+
+    threading.Thread(target=tarefa, daemon=True).start()
+
+
 # ===== 4. Página =====
 st.set_page_config(page_title="One page Drive Expedição", layout="wide", initial_sidebar_state="collapsed")
 # esconde o cabeçalho/menu do Streamlit e as margens, para o painel ocupar a página inteira
@@ -157,6 +190,7 @@ def mostrar_painel():
     except Exception as erro:
         st.error(f"Não foi possível atualizar os dados: {erro}")
         return
+    atualizar_resumo_tus()   # com os dados do ATS em dia, atualiza o resumo de TUs na planilha
     # altura "content": o quadro cresce junto com o painel (ex: ao expandir transportadoras), sem rolagem dupla
     st.iframe(gerar_html(dados), height="content")
 

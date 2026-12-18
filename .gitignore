@@ -1,0 +1,15 @@
+# credencial da conta de servico (no Streamlit Cloud vai em Secrets)
+credenciais.json
+.streamlit/secrets.toml
+
+# planilhas e arquivos de analise locais
+*.xlsx
+formula_consolidar_links.txt
+
+# cache do Python e atalho local
+__pycache__/
+*.pyc
+.bat
+
+# base de dados local (consolidação de dados)
+banco_de_dados/

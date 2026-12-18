@@ -3,8 +3,21 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import socket
+
 import gspread
 import pandas as pd
+
+# Em redes com IPv6 bloqueado, cada conexao ao Google espera o IPv6 estourar o tempo antes de cair
+# no IPv4 (~3 min na primeira chamada). Resolvendo so IPv4, a conexao e imediata.
+_getaddrinfo = socket.getaddrinfo
+
+
+def _so_ipv4(host, port, family=0, *args, **kwargs):
+    return _getaddrinfo(host, port, socket.AF_INET, *args, **kwargs)
+
+
+socket.getaddrinfo = _so_ipv4
 
 # ===== 1. Conexao com o Google Sheets =====
 SHEET_ID = "1pvor4LGYpxE_7RJgJKCxMME2Yb47gNbByG4ZwZSctcE"
